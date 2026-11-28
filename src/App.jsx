@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useEffect , useState } from "react";
 import { categories, menu } from "./data/menu.js";
 import Header from "./components/Header.jsx";
 import MenuFilters from "./components/MenuFilters.jsx";
@@ -20,6 +20,11 @@ export default function App() {
   const [coupon, setCoupon] = useState("");
   const [status, setStatus] = useState("idle");
   const [orders, setOrders] = useState([]);
+  const placeTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    return () => clearTimeout(placeTimeoutRef.current);
+  }, []);
 
   let items = menu.filter(
     (i) =>
@@ -30,7 +35,7 @@ export default function App() {
 
   const cartCount = cart.reduce((n, l) => n + l.qty, 0);
   const subtotal = cart.reduce((s, l) => s + l.price * l.qty, 0);
-  const discount = 0;
+  const discount = subtotal*0.1*(coupon.toLowerCase() === "react10" ? 1 : 0);
   const total = subtotal - discount;
 
   function addToCart(item, qty) {
@@ -39,7 +44,7 @@ export default function App() {
     if (found) {
       setCart(cart.map((l) => (l.id === item.id ? { ...l, qty: l.qty + qty } : l)));
     } else {
-      setCart([...cart, { id: item.id, name: item.name, price: item.price, qty }]);
+      setCart([...cart, { ...item, qty }]);
     }
   }
   function increase(id) {
@@ -51,21 +56,35 @@ export default function App() {
 
   function changeCustomer(field, value) {
     setCustomer({ ...customer, [field]: value });
-  }
+  } 
   function changeAddress(field, value) {
     setCustomer({ ...customer, address: { ...customer.address, [field]: value } });
   }
   function submit(e) {
-    e.preventDefault();
-    setOrders([{ id: Date.now(), count: cartCount, total, name: customer.name, time: new Date().toLocaleTimeString() }, ...orders]);
+  e.preventDefault();
+  if (cart.length === 0) return;
+  setStatus("placing");
+
+  const order = { id: Date.now(), count: cartCount, total, name: customer.name, time: new Date().toLocaleTimeString() };
+
+  placeTimeoutRef.current = setTimeout(() => {
+    setOrders((prev) => [order, ...prev]);
     setCart([]);
     setCoupon("");
     setStatus("success");
-  }
+    placeTimeoutRef.current = null;
+  }, 2000);
+}
+
   function newOrder() {
     setCustomer(emptyCustomer);
     setStatus("idle");
   }
+  function handleCancelOrder() {
+  clearTimeout(placeTimeoutRef.current);
+  placeTimeoutRef.current = null;
+  setStatus("idle");
+}
 
   return (
     <div className="app">

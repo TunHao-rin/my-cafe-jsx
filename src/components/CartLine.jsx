@@ -1,6 +1,12 @@
-export default function CartLine({ line, onIncrease, onDecrease }) {
+export default function CartLine({ line, onIncrease, onDecrease, lineRefs }) {
   return (
-    <div className="cart-line">
+    <div
+      className="cart-line"
+      ref={(node) => {
+        if (node) lineRefs.current.set(line.id, node);
+        else lineRefs.current.delete(line.id);
+      }}
+    >
       <div>
         <strong>{line.name}</strong>
         <div className="meta">${(line.price * line.qty).toFixed(2)}</div>

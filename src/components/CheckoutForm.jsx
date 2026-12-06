@@ -1,37 +1,66 @@
+import { useRef } from "react";
 import SuccessMessage from "./SuccessMessage.jsx";
+import TextField from "./TextField.jsx";
 
 export default function CheckoutForm({
   customer, coupon, status, total, canOrder, lastOrder,
-  onCustomerChange, onAddressChange, onCouponChange, onSubmit, onNewOrder,
+  onCustomerChange, onAddressChange, onCouponChange, onSubmit, onCancel, onNewOrder,
 }) {
+  const nameRef = useRef(null);
+  const phoneRef = useRef(null);
+  const streetRef = useRef(null);
+  const cityRef = useRef(null);
+
   if (status === "success") {
     return <SuccessMessage order={lastOrder} onNewOrder={onNewOrder} />;
   }
 
-  const valid =
-    canOrder &&
-    customer.name &&
-    customer.phone &&
-    customer.address.street &&
-    customer.address.city;
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!customer.name) {
+      nameRef.current.focus();
+      return;
+    }
+    if (!customer.phone) {
+      phoneRef.current.focus();
+      return;
+    }
+    if (!customer.address.street) {
+      streetRef.current.focus();
+      return;
+    }
+    if (!customer.address.city) {
+      cityRef.current.focus();
+      return;
+    }
+    onSubmit(e);
+  }
 
   return (
-    <form className="form" onSubmit={onSubmit}>
-      <input className="input" placeholder="Full name" value={customer.name}
-        onChange={(e) => onCustomerChange("name", e.target.value)} />
-      <input className="input" placeholder="Phone (digits only)" value={customer.phone}
-        onChange={(e) => onCustomerChange("phone", e.target.value)} />
-      <input className="input" placeholder="Street" value={customer.address.street}
-        onChange={(e) => onAddressChange("street", e.target.value)} />
-      <input className="input" placeholder="City" value={customer.address.city}
-        onChange={(e) => onAddressChange("city", e.target.value)} />
-      <input className="input" placeholder="Note (optional)" value={customer.note}
-        onChange={(e) => onCustomerChange("note", e.target.value)} />
-      <input className="input" placeholder="Coupon code (try REACT10)" value={coupon}
-        onChange={(e) => onCouponChange(e.target.value)} />
-      <button className="btn primary big" disabled={!valid}>
+    <form className="form" onSubmit={handleSubmit}>
+      <TextField label="Full name" value={customer.name} ref={nameRef}
+        onChange={(v) => onCustomerChange("name", v)} />
+      <TextField label="Phone (digits only)" value={customer.phone} ref={phoneRef}
+        onChange={(v) => onCustomerChange("phone", v)} />
+      <TextField label="Street" value={customer.address.street} ref={streetRef}
+        onChange={(v) => onAddressChange("street", v)} />
+      <TextField label="City" value={customer.address.city} ref={cityRef}
+        onChange={(v) => onAddressChange("city", v)} />
+      <TextField label="Note (optional)" value={customer.note}
+        onChange={(v) => onCustomerChange("note", v)} />
+      <TextField label="Coupon code (try REACT10)" value={coupon}
+        onChange={onCouponChange} />
+      <button className="btn primary big" disabled={!canOrder || status === "placing"}>
         Place order · ${total.toFixed(2)}
       </button>
+      {status === "placing" && (
+        <div className="row">
+          <span>Placing your order…</span>
+          <button type="button" className="btn ghost" onClick={onCancel}>
+            Cancel order
+          </button>
+        </div>
+      )}
     </form>
   );
 }

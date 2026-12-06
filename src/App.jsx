@@ -1,4 +1,5 @@
 import { useRef, useEffect , useState } from "react";
+import { flushSync } from "react-dom";
 import { categories, menu } from "./data/menu.js";
 import Header from "./components/Header.jsx";
 import MenuFilters from "./components/MenuFilters.jsx";
@@ -14,6 +15,7 @@ const emptyCustomer = { name: "", phone: "", note: "", address: { street: "", ci
 export default function App() {
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
+  const [filterTerm, setFilterTerm] = useState("");
   const [sort, setSort] = useState("default");
   const [cart, setCart] = useState([]);
   const [customer, setCustomer] = useState(emptyCustomer);
@@ -21,15 +23,22 @@ export default function App() {
   const [status, setStatus] = useState("idle");
   const [orders, setOrders] = useState([]);
   const placeTimeoutRef = useRef(null);
+  const debounceRef = useRef(null);
+  const nextOrderIdRef = useRef(1);
+  const lineRefs = useRef(new Map());
 
   useEffect(() => {
     return () => clearTimeout(placeTimeoutRef.current);
   }, []);
 
+  useEffect(() => {
+    return () => clearTimeout(debounceRef.current);
+  }, []);
+
   let items = menu.filter(
     (i) =>
       (category === "All" || i.category === category) &&
-      i.name.toLowerCase().includes(search.toLowerCase())
+      i.name.toLowerCase().includes(filterTerm.toLowerCase())
   );
   if (sort === "low") items = [...items].sort((a, b) => a.price - b.price);
 
@@ -38,19 +47,34 @@ export default function App() {
   const discount = subtotal*0.1*(coupon.toLowerCase() === "react10" ? 1 : 0);
   const total = subtotal - discount;
 
+  function changeSearch(value) {
+    setSearch(value);
+    clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => setFilterTerm(value), 300);
+  }
+
   function addToCart(item, qty) {
-    setStatus("idle");
-    const found = cart.find((l) => l.id === item.id);
-    if (found) {
-      setCart(cart.map((l) => (l.id === item.id ? { ...l, qty: l.qty + qty } : l)));
-    } else {
-      setCart([...cart, { ...item, qty }]);
+    if (status === "placing") return;
+    flushSync(() => {
+      setStatus("idle");
+      const found = cart.find((l) => l.id === item.id);
+      if (found) {
+        setCart(cart.map((l) => (l.id === item.id ? { ...l, qty: l.qty + qty } : l)));
+      } else {
+        setCart([...cart, { ...item, qty }]);
+      }
+    });
+    const lineNode = lineRefs.current.get(item.id);
+    if (lineNode) {
+      lineNode.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }
   function increase(id) {
+    if (status === "placing") return;
     setCart(cart.map((l) => (l.id === id ? { ...l, qty: l.qty + 1 } : l)));
   }
   function decrease(id) {
+    if (status === "placing") return;
     setCart(cart.map((l) => (l.id === id ? { ...l, qty: l.qty - 1 } : l)).filter((l) => l.qty > 0));
   }
 
@@ -63,12 +87,15 @@ export default function App() {
   function submit(e) {
   e.preventDefault();
   if (cart.length === 0) return;
+  if (status === "placing") return;
   setStatus("placing");
 
   const order = { id: Date.now(), count: cartCount, total, name: customer.name, time: new Date().toLocaleTimeString() };
 
   placeTimeoutRef.current = setTimeout(() => {
-    setOrders((prev) => [order, ...prev]);
+    const number = nextOrderIdRef.current;
+    nextOrderIdRef.current += 1;
+    setOrders((prev) => [{ ...order, number }, ...prev]);
     setCart([]);
     setCoupon("");
     setStatus("success");
@@ -97,7 +124,7 @@ export default function App() {
             search={search}
             sort={sort}
             onCategoryChange={setCategory}
-            onSearchChange={setSearch}
+            onSearchChange={changeSearch}
             onSortChange={setSort}
           />
           <MenuList
@@ -108,7 +135,7 @@ export default function App() {
         </div>
         <div>
           <Panel title="Your cart">
-            <Cart cart={cart} onIncrease={increase} onDecrease={decrease} />
+            <Cart cart={cart} onIncrease={increase} onDecrease={decrease} lineRefs={lineRefs} />
             {cart.length > 0 && <OrderSummary subtotal={subtotal} discount={discount} total={total} />}
           </Panel>
           <Panel title="Checkout">
@@ -123,6 +150,7 @@ export default function App() {
               onAddressChange={changeAddress}
               onCouponChange={setCoupon}
               onSubmit={submit}
+              onCancel={handleCancelOrder}
               onNewOrder={newOrder}
             />
           </Panel>

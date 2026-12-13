@@ -1,11 +1,11 @@
-import { MENU } from './data.js';
+import { menu } from './menu.js';
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export async function fetchMenu() {
   await delay(800);
   if (Math.random() < 0.2) throw new Error('Could not load the menu. Please try again.');
-  return MENU;
+  return menu;
 }
 
 const REVIEWS = {

@@ -1,11 +1,21 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import SuccessMessage from "./SuccessMessage.jsx";
 import TextField from "./TextField.jsx";
+
+function getErrors(customer) {
+  const errors = {};
+  if (!customer.name.trim()) errors.name = "Please enter your name";
+  if (!/^\d+$/.test(customer.phone)) errors.phone = "Phone must be digits only";
+  if (!customer.address.street.trim()) errors.street = "Please enter your street";
+  if (!customer.address.city.trim()) errors.city = "Please enter your city";
+  return errors;
+}
 
 export default function CheckoutForm({
   customer, coupon, status, total, canOrder, lastOrder,
   onCustomerChange, onAddressChange, onCouponChange, onSubmit, onCancel, onNewOrder,
 }) {
+  const [errors, setErrors] = useState({});
   const nameRef = useRef(null);
   const phoneRef = useRef(null);
   const streetRef = useRef(null);
@@ -17,19 +27,21 @@ export default function CheckoutForm({
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!customer.name) {
+    const errs = getErrors(customer);
+    setErrors(errs);
+    if (errs.name) {
       nameRef.current.focus();
       return;
     }
-    if (!customer.phone) {
+    if (errs.phone) {
       phoneRef.current.focus();
       return;
     }
-    if (!customer.address.street) {
+    if (errs.street) {
       streetRef.current.focus();
       return;
     }
-    if (!customer.address.city) {
+    if (errs.city) {
       cityRef.current.focus();
       return;
     }
@@ -38,13 +50,13 @@ export default function CheckoutForm({
 
   return (
     <form className="form" onSubmit={handleSubmit}>
-      <TextField label="Full name" value={customer.name} ref={nameRef}
+      <TextField label="Full name" value={customer.name} ref={nameRef} error={errors.name}
         onChange={(v) => onCustomerChange("name", v)} />
-      <TextField label="Phone (digits only)" value={customer.phone} ref={phoneRef}
+      <TextField label="Phone (digits only)" value={customer.phone} ref={phoneRef} error={errors.phone}
         onChange={(v) => onCustomerChange("phone", v)} />
-      <TextField label="Street" value={customer.address.street} ref={streetRef}
+      <TextField label="Street" value={customer.address.street} ref={streetRef} error={errors.street}
         onChange={(v) => onAddressChange("street", v)} />
-      <TextField label="City" value={customer.address.city} ref={cityRef}
+      <TextField label="City" value={customer.address.city} ref={cityRef} error={errors.city}
         onChange={(v) => onAddressChange("city", v)} />
       <TextField label="Note (optional)" value={customer.note}
         onChange={(v) => onCustomerChange("note", v)} />

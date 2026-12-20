@@ -49,7 +49,7 @@ export default function CheckoutForm({
   }
 
   return (
-    <form className="form" onSubmit={handleSubmit}>
+    <form className="flex flex-col gap-2" onSubmit={handleSubmit}>
       <TextField label="Full name" value={customer.name} ref={nameRef} error={errors.name}
         onChange={(v) => onCustomerChange("name", v)} />
       <TextField label="Phone (digits only)" value={customer.phone} ref={phoneRef} error={errors.phone}
@@ -62,13 +62,20 @@ export default function CheckoutForm({
         onChange={(v) => onCustomerChange("note", v)} />
       <TextField label="Coupon code (try REACT10)" value={coupon}
         onChange={onCouponChange} />
-      <button className="btn primary big" disabled={!canOrder || status === "placing"}>
+      <button
+        className="w-full cursor-pointer rounded-lg bg-[#357ca0] p-3.5 text-white disabled:cursor-not-allowed disabled:opacity-50"
+        disabled={!canOrder || status === "placing"}
+      >
         Place order · ${total.toFixed(2)}
       </button>
       {status === "placing" && (
-        <div className="row">
+        <div className="flex items-center gap-2">
           <span>Placing your order…</span>
-          <button type="button" className="btn ghost" onClick={onCancel}>
+          <button
+            type="button"
+            className="cursor-pointer rounded-lg bg-[#f1f2f6] px-3.5 py-2.5"
+            onClick={onCancel}
+          >
             Cancel order
           </button>
         </div>

@@ -1,11 +1,13 @@
 import MenuItemCard from "./MenuItemCard.jsx";
 
-export default function MenuList({ items, menuStatus, onRetry, onAddToCart, onQuickAdd, onOpenReviews }) {
+export default function MenuList({
+  items, menuStatus, favorites, onRetry, onToggleFavorite, onAddToCart, onQuickAdd, onOpenReviews,
+}) {
   if (menuStatus === "loading") {
     return (
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {[1, 2, 3, 4, 5, 6].map((n) => (
-          <div key={n} className="rounded-[14px] border border-[#ddd] p-3 text-center text-gray-500">
+          <div key={n} className="rounded-[14px] border border-gray-400/40 p-3 text-center text-gray-500">
             Loading…
           </div>
         ))}
@@ -35,6 +37,8 @@ export default function MenuList({ items, menuStatus, onRetry, onAddToCart, onQu
         <MenuItemCard
           key={item.id}
           item={item}
+          isFavorite={favorites.includes(item.id)}
+          onToggleFavorite={onToggleFavorite}
           onAddToCart={onAddToCart}
           onQuickAdd={onQuickAdd}
           onOpenReviews={onOpenReviews}

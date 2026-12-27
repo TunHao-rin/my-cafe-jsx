@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import SuccessMessage from "./SuccessMessage.jsx";
 import TextField from "./TextField.jsx";
+import { useTheme } from "../context/ThemeContext.jsx";
+import { themeClasses } from "../context/themeClasses.js";
 
 function getErrors(customer) {
   const errors = {};
@@ -20,6 +22,8 @@ export default function CheckoutForm({
   const phoneRef = useRef(null);
   const streetRef = useRef(null);
   const cityRef = useRef(null);
+  const { theme } = useTheme();
+  const c = themeClasses[theme];
 
   if (status === "success") {
     return <SuccessMessage order={lastOrder} onNewOrder={onNewOrder} />;
@@ -73,7 +77,7 @@ export default function CheckoutForm({
           <span>Placing your order…</span>
           <button
             type="button"
-            className="cursor-pointer rounded-lg bg-[#f1f2f6] px-3.5 py-2.5"
+            className={`cursor-pointer rounded-lg px-3.5 py-2.5 ${c.ghost}`}
             onClick={onCancel}
           >
             Cancel order

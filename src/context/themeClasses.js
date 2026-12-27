@@ -1,0 +1,33 @@
+// Tailwind classes for each theme. Components pick one set with: themeClasses[theme]
+export const themeClasses = {
+  light: {
+    page: "bg-white text-gray-900",
+    surface: "bg-white",
+    border: "border-[#ddd]",
+    input: "bg-white text-gray-900 placeholder:text-gray-400",
+    chip: "bg-white text-gray-900",
+    pill: "bg-white text-gray-900",
+    divider: "border-[#eee]",
+    muted: "text-gray-500",
+    hint: "text-gray-400",
+    ghost: "bg-[#f1f2f6] text-gray-900",
+    infoPill: "bg-[#e3f0f6] text-[#357ca0]",
+    specials: "bg-[#eef1f6] text-gray-900",
+    specialItem: "bg-white",
+  },
+  dark: {
+    page: "bg-[#15181f] text-gray-100",
+    surface: "bg-[#1f2430]",
+    border: "border-[#3a4150]",
+    input: "bg-[#1f2430] text-gray-100 placeholder:text-gray-500",
+    chip: "bg-[#1f2430] text-gray-100",
+    pill: "bg-[#1f2430] text-gray-100",
+    divider: "border-[#2d3340]",
+    muted: "text-gray-400",
+    hint: "text-gray-500",
+    ghost: "bg-[#2d3340] text-gray-100",
+    infoPill: "bg-[#223645] text-[#7fc4e6]",
+    specials: "bg-[#222836] text-white",
+    specialItem: "bg-[#2d3340]",
+  },
+};
